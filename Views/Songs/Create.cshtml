@@ -1,77 +1,565 @@
 @model MoodPlaylistGenerator.ViewModels.CreateSongViewModel
+
 @{
     ViewData["Title"] = "Add New Song";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">
-                <h3>🎵 Add New Song</h3>
-            </div>
-            <div class="card-body">
-                <form asp-action="Create">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label asp-for="Title" class="form-label"></label>
-                                <input asp-for="Title" class="form-control" placeholder="Enter song title" />
-                                <span asp-validation-for="Title" class="text-danger"></span>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label asp-for="Artist" class="form-label"></label>
-                                <input asp-for="Artist" class="form-control" placeholder="Enter artist name" />
-                                <span asp-validation-for="Artist" class="text-danger"></span>
-                            </div>
-                        </div>
-                    </div>
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Add New Song
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
 
-                    <div class="mb-3">
-                        <label asp-for="YouTubeUrl" class="form-label"></label>
-                        <input asp-for="YouTubeUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
-                        <div class="form-text">Paste the full YouTube URL for this song</div>
-                        <span asp-validation-for="YouTubeUrl" class="text-danger"></span>
-                    </div>
+                        <!-- Song Title -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-bold"></label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter song title..." autofocus />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
 
-                    <div class="mb-4">
-                        <label asp-for="SelectedMoodIds" class="form-label">Select Moods</label>
-                        <div class="row">
-                            @foreach (var mood in Model.AvailableMoods)
-                            {
-                                <div class="col-md-4 col-sm-6 mb-2">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" 
-                                               name="SelectedMoodIds" value="@mood.Id" 
-                                               id="mood_@mood.Id" />
-                                        <label class="form-check-label" for="mood_@mood.Id">
-                                            <span class="badge rounded-pill me-2" style="background-color: @mood.Color; color: white;">
-                                                @mood.Name
-                                            </span>
+                        <!-- Artist -->
+                        <div class="mb-3">
+                            <label asp-for="Artist" class="form-label fw-bold"></label>
+                            <input asp-for="Artist" class="form-control" placeholder="Enter artist name..." />
+                            <span asp-validation-for="Artist" class="text-danger"></span>
+                        </div>
+
+                        <!-- Media Type Selection -->
+                        <div class="mb-4">
+                            <label asp-for="MediaType" class="form-label fw-bold">Media Type</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check media-type-option">
+                                        <input class="form-check-input" type="radio" asp-for="MediaType" value="@((int)MediaType.YouTube)" id="mediaTypeYoutube" checked />
+                                        <label class="form-check-label w-100" for="mediaTypeYoutube">
+                                            <div class="media-card p-3 rounded border">
+                                                <div class="text-center">
+                                                    <i class="fab fa-youtube fa-2x text-danger mb-2"></i>
+                                                    <h6 class="mb-1">YouTube</h6>
+                                                    <small class="text-muted">Link to YouTube video</small>
+                                                </div>
+                                            </div>
                                         </label>
                                     </div>
                                 </div>
-                            }
+                                <div class="col-md-6">
+                                    <div class="form-check media-type-option">
+                                        <input class="form-check-input" type="radio" asp-for="MediaType" value="@((int)MediaType.Local)" id="mediaTypeLocal" />
+                                        <label class="form-check-label w-100" for="mediaTypeLocal">
+                                            <div class="media-card p-3 rounded border">
+                                                <div class="text-center">
+                                                    <i class="fas fa-upload fa-2x text-primary mb-2"></i>
+                                                    <h6 class="mb-1">Upload File</h6>
+                                                    <small class="text-muted">Upload audio/video file</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <span asp-validation-for="MediaType" class="text-danger"></span>
                         </div>
-                        <div class="form-text">Select one or more moods that match this song</div>
-                        <span asp-validation-for="SelectedMoodIds" class="text-danger"></span>
-                    </div>
 
-                    <div class="d-flex justify-content-between">
-                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Add Song
-                        </button>
-                    </div>
-                </form>
+                        <!-- YouTube URL Section -->
+                        <div id="youtubeSection" class="media-section">
+                            <div class="mb-3">
+                                <label asp-for="YouTubeUrl" class="form-label fw-bold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fab fa-youtube text-danger"></i>
+                                    </span>
+                                    <input asp-for="YouTubeUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." id="youtubeUrlInput" />
+                                </div>
+                                <span asp-validation-for="YouTubeUrl" class="text-danger"></span>
+                                <div class="form-text">
+                                    <small>Paste a YouTube URL (supports youtube.com and youtu.be links)</small>
+                                </div>
+                            </div>
+
+                            <!-- YouTube Preview -->
+                            <div id="youtubePreview" class="mb-3" style="display: none;">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <div id="youtubeEmbed"></div>
+                                        <small class="text-muted">YouTube Preview</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Local File Upload Section -->
+                        <div id="localFileSection" class="media-section" style="display: none;">
+                            <div class="mb-3">
+                                <label asp-for="LocalFile" class="form-label fw-bold"></label>
+                                <input asp-for="LocalFile" type="file" class="form-control" id="localFileInput"
+                                       accept=".mp3,.mp4,.wav,.m4a,.ogg,.webm,audio/*,video/*" />
+                                <span asp-validation-for="LocalFile" class="text-danger"></span>
+                                <div class="form-text">
+                                    <small>
+                                        <strong>Supported formats:</strong> MP3, MP4, WAV, M4A, OGG, WebM<br>
+                                        <strong>Maximum file size:</strong> 100MB
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- File Info Preview -->
+                            <div id="fileInfoPreview" class="mb-3" style="display: none;">
+                                <div class="alert alert-info">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-file-audio me-2" id="fileIcon"></i>
+                                        <div>
+                                            <div class="fw-bold" id="fileName"></div>
+                                            <small class="text-muted">
+                                                <span id="fileSize"></span> • <span id="fileType"></span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Local File Preview -->
+                            <div id="localFilePreview" class="mb-3" style="display: none;">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <audio id="audioPreview" controls style="width: 100%; display: none;"></audio>
+                                        <video id="videoPreview" controls style="width: 100%; height: 200px; display: none;"></video>
+                                        <small class="text-muted d-block mt-2">Local File Preview</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mood Selection -->
+                        <div class="mb-4">
+                            <label asp-for="SelectedMoodIds" class="form-label fw-bold">Select Moods <span class="text-danger">*</span></label>
+                            <div class="form-text mb-2">
+                                <small>Choose one or more moods that match this song</small>
+                            </div>
+
+                            <div class="row">
+                                @for (int i = 0; i < Model.AvailableMoods.Count; i++)
+                                {
+                                    var mood = Model.AvailableMoods[i];
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check mood-checkbox">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="SelectedMoodIds" value="@mood.Id"
+                                                   id="mood_@mood.Id"
+                                                   @(Model.SelectedMoodIds.Contains(mood.Id) ? "checked" : "") />
+                                            <label class="form-check-label w-100" for="mood_@mood.Id">
+                                                <div class="mood-card p-2 rounded border" style="border-color: @mood.Color !important;">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="mood-color me-2" style="background-color: @mood.Color;"></span>
+                                                        <div>
+                                                            <div class="fw-bold">@mood.Name</div>
+                                                            <small class="text-muted">@mood.Description</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <span asp-validation-for="SelectedMoodIds" class="text-danger"></span>
+                        </div>
+
+                        <!-- Selected Moods Preview -->
+                        <div id="selectedMoodsPreview" class="mb-3" style="display: none;">
+                            <h6 class="fw-bold">Selected Moods:</h6>
+                            <div id="selectedMoodsBadges"></div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Songs
+                            </a>
+                            <button type="submit" class="btn btn-success" id="submitBtn">
+                                <i class="fas fa-save me-1"></i>Add Song
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-lightbulb me-1"></i>Tips
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li><strong>YouTube:</strong> Works with youtube.com/watch, youtu.be, and youtube.com/embed links</li>
+                        <li><strong>Local Files:</strong> Upload your own audio/video files (MP3, MP4, WAV, etc.)</li>
+                        <li><strong>Multiple Moods:</strong> A song can belong to multiple moods</li>
+                        <li><strong>File Size:</strong> Maximum 100MB for local file uploads</li>
+                        <li><strong>Playback:</strong> Both YouTube and local files support in-app playback</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+@section Styles {
+    <style>
+        .media-type-option .form-check-input:checked + .form-check-label .media-card {
+            background-color: #e3f2fd;
+            border-color: #007bff !important;
+            border-width: 2px !important;
+        }
+
+        .media-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background-color: #fff;
+        }
+
+            .media-card:hover {
+                background-color: #f8f9fa;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+        .mood-checkbox .form-check-input:checked + .form-check-label .mood-card {
+            background-color: #e3f2fd;
+            border-color: #007bff !important;
+            border-width: 2px !important;
+        }
+
+        .mood-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background-color: #fff;
+        }
+
+            .mood-card:hover {
+                background-color: #f8f9fa;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+        .mood-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        #youtubeEmbed iframe {
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+        }
+
+        .selected-mood-badge {
+            display: inline-block;
+            margin: 2px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: white;
+        }
+
+        .media-section {
+            transition: all 0.3s ease;
+        }
+
+        .upload-progress {
+            display: none;
+        }
+
+        #submitBtn[disabled] {
+            opacity: 0.6;
+        }
+    </style>
+}
+
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Media type switching
+            const youtubeRadio = document.getElementById('mediaTypeYoutube');
+            const localRadio = document.getElementById('mediaTypeLocal');
+            const youtubeSection = document.getElementById('youtubeSection');
+            const localFileSection = document.getElementById('localFileSection');
+
+            function toggleMediaSections() {
+                if (youtubeRadio.checked) {
+                    youtubeSection.style.display = 'block';
+                    localFileSection.style.display = 'none';
+                    document.getElementById('youtubeUrlInput').required = true;
+                    document.getElementById('localFileInput').required = false;
+                } else {
+                    youtubeSection.style.display = 'none';
+                    localFileSection.style.display = 'block';
+                    document.getElementById('youtubeUrlInput').required = false;
+                    document.getElementById('localFileInput').required = true;
+                }
+            }
+
+            youtubeRadio.addEventListener('change', toggleMediaSections);
+            localRadio.addEventListener('change', toggleMediaSections);
+
+            // YouTube functionality
+            let ytTimeout;
+            const youtubeUrlInput = document.getElementById('youtubeUrlInput');
+            const youtubePreview = document.getElementById('youtubePreview');
+            const youtubeEmbed = document.getElementById('youtubeEmbed');
+
+            if (youtubeUrlInput) {
+                youtubeUrlInput.addEventListener('input', function() {
+                    clearTimeout(ytTimeout);
+                    const url = this.value;
+
+                    ytTimeout = setTimeout(function() {
+                        if (url && isValidYouTubeUrl(url)) {
+                            const videoId = extractYouTubeId(url);
+                            if (videoId) {
+                                showYouTubePreview(videoId);
+                            } else {
+                                hideYouTubePreview();
+                            }
+                        } else {
+                            hideYouTubePreview();
+                        }
+                    }, 500);
+                });
+            }
+
+            // Local file functionality
+            const localFileInput = document.getElementById('localFileInput');
+            const fileInfoPreview = document.getElementById('fileInfoPreview');
+            const localFilePreview = document.getElementById('localFilePreview');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (localFileInput) {
+                localFileInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        showFileInfo(file);
+                        showLocalFilePreview(file);
+                    } else {
+                        hideFileInfo();
+                        hideLocalFilePreview();
+                    }
+                });
+            }
+
+            // Mood selection handler
+            const moodCheckboxes = document.querySelectorAll('input[name="SelectedMoodIds"]');
+            moodCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateSelectedMoodsPreview);
+            });
+
+            // YouTube functions
+            function isValidYouTubeUrl(url) {
+                return url.includes('youtube.com') || url.includes('youtu.be');
+            }
+
+            function extractYouTubeId(url) {
+                const patterns = [
+                    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+                    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+                    /youtube\.com\/v\/([a-zA-Z0-9_-]{11})/
+                ];
+
+                for (let pattern of patterns) {
+                    const match = url.match(pattern);
+                    if (match) return match[1];
+                }
+                return null;
+            }
+
+            function showYouTubePreview(videoId) {
+                const embedHtml = `
+                    <iframe src="https://www.youtube.com/embed/${videoId}"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                    </iframe>
+                `;
+                youtubeEmbed.innerHTML = embedHtml;
+                youtubePreview.style.display = 'block';
+            }
+
+            function hideYouTubePreview() {
+                youtubePreview.style.display = 'none';
+                youtubeEmbed.innerHTML = '';
+            }
+
+            // Local file functions
+            function showFileInfo(file) {
+                const fileName = document.getElementById('fileName');
+                const fileSize = document.getElementById('fileSize');
+                const fileType = document.getElementById('fileType');
+                const fileIcon = document.getElementById('fileIcon');
+
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileType.textContent = file.type || 'Unknown';
+
+                // Set appropriate icon
+                if (file.type.startsWith('audio/')) {
+                    fileIcon.className = 'fas fa-file-audio me-2 text-success';
+                } else if (file.type.startsWith('video/')) {
+                    fileIcon.className = 'fas fa-file-video me-2 text-primary';
+                } else {
+                    fileIcon.className = 'fas fa-file me-2 text-secondary';
+                }
+
+                fileInfoPreview.style.display = 'block';
+            }
+
+            function hideFileInfo() {
+                fileInfoPreview.style.display = 'none';
+            }
+
+            function showLocalFilePreview(file) {
+                const audioPreview = document.getElementById('audioPreview');
+                const videoPreview = document.getElementById('videoPreview');
+
+                // Hide both previews first
+                audioPreview.style.display = 'none';
+                videoPreview.style.display = 'none';
+                audioPreview.src = '';
+                videoPreview.src = '';
+
+                // Create object URL for preview
+                const objectUrl = URL.createObjectURL(file);
+
+                if (file.type.startsWith('audio/')) {
+                    audioPreview.src = objectUrl;
+                    audioPreview.style.display = 'block';
+                    localFilePreview.style.display = 'block';
+                } else if (file.type.startsWith('video/')) {
+                    videoPreview.src = objectUrl;
+                    videoPreview.style.display = 'block';
+                    localFilePreview.style.display = 'block';
+                } else {
+                    hideLocalFilePreview();
+                }
+            }
+
+            function hideLocalFilePreview() {
+                localFilePreview.style.display = 'none';
+                const audioPreview = document.getElementById('audioPreview');
+                const videoPreview = document.getElementById('videoPreview');
+
+                if (audioPreview.src) URL.revokeObjectURL(audioPreview.src);
+                if (videoPreview.src) URL.revokeObjectURL(videoPreview.src);
+
+                audioPreview.src = '';
+                videoPreview.src = '';
+            }
+
+            function formatFileSize(bytes) {
+                const sizes = ['B', 'KB', 'MB', 'GB'];
+                if (bytes === 0) return '0 B';
+                const i = Math.floor(Math.log(bytes) / Math.log(1024));
+                return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+            }
+
+            function updateSelectedMoodsPreview() {
+                const selectedMoods = [];
+               const moods = @Html.Raw(Json.Serialize(Model.AvailableMoods?.ToDictionary(m => m.Id, m => new { m.Name, m.Color }) as object ?? new Dictionary<int, object>()));
+
+                const checkedBoxes = document.querySelectorAll('input[name="SelectedMoodIds"]:checked');
+                checkedBoxes.forEach(function(checkbox) {
+                    const moodId = parseInt(checkbox.value);
+                    if (moods[moodId]) {
+                        selectedMoods.push({
+                            id: moodId,
+                            name: moods[moodId].Name,
+                            color: moods[moodId].Color
+                        });
+                    }
+                });
+
+                const selectedMoodsPreview = document.getElementById('selectedMoodsPreview');
+                const selectedMoodsBadges = document.getElementById('selectedMoodsBadges');
+
+                if (selectedMoods.length > 0) {
+                    let badgesHtml = '';
+                    selectedMoods.forEach(mood => {
+                        badgesHtml += `<span class="selected-mood-badge" style="background-color: ${mood.color};">${mood.name}</span>`;
+                    });
+                    selectedMoodsBadges.innerHTML = badgesHtml;
+                    selectedMoodsPreview.style.display = 'block';
+                } else {
+                    selectedMoodsPreview.style.display = 'none';
+                }
+            }
+
+            // Form validation enhancement
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    let isValid = true;
+                    let errorMessage = '';
+
+                    // Check mood selection
+                    const selectedMoods = document.querySelectorAll('input[name="SelectedMoodIds"]:checked').length;
+                    if (selectedMoods === 0) {
+                        isValid = false;
+                        errorMessage = 'Please select at least one mood for this song.';
+                    }
+
+                    // Check media type specific validation
+                    if (youtubeRadio.checked) {
+                        const youtubeUrl = youtubeUrlInput.value.trim();
+                        if (!youtubeUrl) {
+                            isValid = false;
+                            errorMessage = 'Please enter a YouTube URL.';
+                        } else if (!isValidYouTubeUrl(youtubeUrl)) {
+                            isValid = false;
+                            errorMessage = 'Please enter a valid YouTube URL.';
+                        }
+                    } else if (localRadio.checked) {
+                        const file = localFileInput.files[0];
+                        if (!file) {
+                            isValid = false;
+                            errorMessage = 'Please select a file to upload.';
+                        } else if (file.size > 100 * 1024 * 1024) { // 100MB
+                            isValid = false;
+                            errorMessage = 'File size cannot exceed 100MB.';
+                        }
+                    }
+
+                    if (!isValid) {
+                        e.preventDefault();
+                        alert(errorMessage);
+                        return false;
+                    }
+
+                    // Show loading state for file uploads
+                    if (localRadio.checked && localFileInput.files[0]) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Uploading...';
+                    }
+                });
+            }
+
+            // Initial setup
+            toggleMediaSections();
+            updateSelectedMoodsPreview();
+
+            // Cleanup object URLs when leaving the page
+            window.addEventListener('beforeunload', function() {
+                const audioPreview = document.getElementById('audioPreview');
+                const videoPreview = document.getElementById('videoPreview');
+
+                if (audioPreview.src) URL.revokeObjectURL(audioPreview.src);
+                if (videoPreview.src) URL.revokeObjectURL(videoPreview.src);
+            });
+        });
+    </script>
 }

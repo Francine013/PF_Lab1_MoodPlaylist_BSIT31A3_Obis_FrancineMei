@@ -143,6 +143,15 @@ namespace MoodPlaylistGenerator.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FileName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LocalFilePath")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MediaType")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -151,7 +160,6 @@ namespace MoodPlaylistGenerator.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("YouTubeUrl")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
